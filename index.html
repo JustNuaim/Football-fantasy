@@ -451,6 +451,7 @@
     } catch (e) {}
   }
   window.onerror = function (msg, url, line) {
+    if (String(msg || '').indexOf('Script error') !== -1) return false;
     showErrorBanner('Error: ' + msg + (line ? ' (Line ' + line + ')' : ''));
     return false;
   };
@@ -2616,13 +2617,13 @@
     var curY = window.scrollY || document.documentElement.scrollTop || 0;
     if (state.activeTab === 'matches') matchesScrollTop = curY;
     else if (state.activeTab === 'table') tableScrollTop = curY;
-    state.activeTab = tab; saveState(); render();
+    state.activeTab = tab; render();
     if (tab === 'matches') setTimeout(function () { window.scrollTo(0, matchesScrollTop || 0); }, 0);
     else if (tab === 'table') setTimeout(function () { window.scrollTo(0, tableScrollTop || 0); }, 0);
     else window.scrollTo(0, 0);
   };
   window.jumpToNextUnplayedMD = function () { var el = document.getElementById('next-unplayed-md'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else toast('All matchdays completed!'); };
-  window.selectLeague = function (lid, tab) { state.activeLeagueId = lid; if (tab) state.activeTab = tab; saveState(); render(); };
+  window.selectLeague = function (lid, tab) { state.activeLeagueId = lid; if (tab) state.activeTab = tab; render(); };
   function getFilteredLeaguesForBar() {
     var contFilter = state.activeContinentFilter || 'all';
     return state.leagues.filter(function (l) {
@@ -2638,29 +2639,29 @@
     state.activeCatFilter = cat;
     var fl = getFilteredLeaguesForBar();
     if (fl.length && !fl.some(function (l) { return l.id === state.activeLeagueId; })) state.activeLeagueId = fl[0].id;
-    saveState(); render();
+    render();
   };
   window.setActiveContinentFilter = function (cont) {
     state.activeContinentFilter = cont;
     var fl = getFilteredLeaguesForBar();
     if (fl.length && !fl.some(function (l) { return l.id === state.activeLeagueId; })) state.activeLeagueId = fl[0].id;
-    saveState(); render();
+    render();
   };
-  window.setTeamsLeagueFilter = function (f) { state.teamsLeagueFilter = f; saveState(); render(); };
-  window.setHistoryLeagueFilter = function (f) { state.historyLeagueFilter = f; saveState(); render(); };
-  window.setHistorySeasonFilter = function (s) { state.historySeasonFilter = s; saveState(); render(); };
+  window.setTeamsLeagueFilter = function (f) { state.teamsLeagueFilter = f; render(); };
+  window.setHistoryLeagueFilter = function (f) { state.historyLeagueFilter = f; render(); };
+  window.setHistorySeasonFilter = function (s) { state.historySeasonFilter = s; render(); };
   window.setHistorySearchQuery = function (q) {
     state.historySearchQuery = q;
     render();
     var inp = document.getElementById('hist-search-inp');
     if (inp) { inp.focus(); try { var len = inp.value.length; inp.setSelectionRange(len, len); } catch (e) {} }
   };
-  window.setRankingsTab = function (t) { state.rankingsSubTab = t; saveState(); render(); };
-  window.setRankingsContinent = function (c) { state.rankingsContinent = c; saveState(); render(); };
-  window.toggleCatCollapse = function (key) { state.collapsedCats[key] = !state.collapsedCats[key]; saveState(); render(); };
-  window.toggleMatchdayCollapse = function (key) { state.collapsedMatchdays[key] = !state.collapsedMatchdays[key]; saveState(); render(); };
-  window.toggleHistoryItem = function (hid) { state.expandedHistory[hid] = !state.expandedHistory[hid]; saveState(); render(); };
-  window.toggleAllHistory = function (exp) { state.history.forEach(function (h) { state.expandedHistory[h.id] = !!exp; }); saveState(); render(); };
+  window.setRankingsTab = function (t) { state.rankingsSubTab = t; render(); };
+  window.setRankingsContinent = function (c) { state.rankingsContinent = c; render(); };
+  window.toggleCatCollapse = function (key) { state.collapsedCats[key] = !state.collapsedCats[key]; render(); };
+  window.toggleMatchdayCollapse = function (key) { state.collapsedMatchdays[key] = !state.collapsedMatchdays[key]; render(); };
+  window.toggleHistoryItem = function (hid) { state.expandedHistory[hid] = !state.expandedHistory[hid]; render(); };
+  window.toggleAllHistory = function (exp) { state.history.forEach(function (h) { state.expandedHistory[h.id] = !!exp; }); render(); };
   window.closeModal = function () {
     if (typeof returnToModalFn === 'function') {
       var fn = returnToModalFn;
